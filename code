@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS-7 | Human. Evolved.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow+Condensed:wght@300;400;600;700;900&family=Exo+2:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cyan: #00f5ff;
+    --cyan-dim: #00b8c4;
+    --cyan-glow: rgba(0, 245, 255, 0.15);
+    --orange: #ff6b35;
+    --orange-dim: #c44e22;
+    --red: #ff2a2a;
+    --dark: #050a0f;
+    --dark2: #080e16;
+    --dark3: #0d1520;
+    --panel: #0a1320;
+    --panel2: #0f1d2e;
+    --border: rgba(0, 245, 255, 0.18);
+    --border2: rgba(0, 245, 255, 0.08);
+    --text-primary: #e8f4f8;
+    --text-secondary: #7bafc0;
+    --text-dim: #3a6070;
+    --font-display: 'Barlow Condensed', sans-serif;
+    --font-body: 'Exo 2', sans-serif;
+    --font-mono: 'Share Tech Mono', monospace;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--dark);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom Cursor */
+  #cursor {
+    position: fixed; width: 10px; height: 10px;
+    background: var(--cyan); border-radius: 50%;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: width .1s, height .1s, opacity .1s;
+    mix-blend-mode: screen;
+  }
+  #cursor-ring {
+    position: fixed; width: 32px; height: 32px;
+    border: 1px solid rgba(0,245,255,0.5);
+    border-radius: 50%; pointer-events: none; z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform .12s ease-out, width .2s, height .2s;
+  }
+
+  /* Noise Texture Overlay */
+  body::before {
+    content: ''; position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 1; opacity: 0.6;
+  }
+
+  /* Scanlines */
+  body::after {
+    content: ''; position: fixed; inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+    pointer-events: none; z-index: 1;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 5vw;
+    height: 64px;
+    background: linear-gradient(180deg, rgba(5,10,15,0.95) 0%, rgba(5,10,15,0) 100%);
+    border-bottom: 1px solid var(--border2);
+    backdrop-filter: blur(8px);
+  }
+
+  .nav-logo {
+    font-family: var(--font-mono);
+    font-size: 1.1rem;
+    color: var(--cyan);
+    letter-spacing: 0.2em;
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--orange); }
+
+  .nav-links {
+    display: flex; gap: 2.5rem; list-style: none;
+  }
+  .nav-links a {
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    text-decoration: none;
+    position: relative;
+    transition: color .2s;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: -4px; left: 0; right: 0;
+    height: 1px; background: var(--cyan);
+    transform: scaleX(0); transition: transform .2s;
+  }
+  .nav-links a:hover { color: var(--cyan); }
+  .nav-links a:hover::after { transform: scaleX(1); }
+
+  .nav-cta {
+    font-family: var(--font-mono); font-size: 0.78rem;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--dark); background: var(--cyan);
+    padding: 8px 20px; border: none;
+    clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+    cursor: none; transition: background .2s, transform .15s;
+  }
+  .nav-cta:hover { background: #4dfeff; transform: scale(1.04); }
+
+  /* HERO */
+  .hero {
+    position: relative; min-height: 100vh;
+    display: flex; align-items: center;
+    padding: 0 5vw;
+    overflow: hidden;
+  }
+
+  /* Animated grid background */
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,245,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,245,255,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridPan 20s linear infinite;
+  }
+  @keyframes gridPan {
+    from { background-position: 0 0; }
+    to { background-position: 60px 60px; }
+  }
+
+  /* Radial glow */
+  .hero-glow {
+    position: absolute; top: 20%; right: 10%;
+    width: 600px; height: 600px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,245,255,0.06) 0%, transparent 70%);
+    animation: pulse 6s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.1); opacity: 0.7; } }
+
+  .hero-glow-orange {
+    position: absolute; bottom: 10%; left: 5%;
+    width: 400px; height: 400px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,107,53,0.05) 0%, transparent 70%);
+  }
+
+  /* Vertical scan line */
+  .scan-line {
+    position: absolute; top: 0; bottom: 0; width: 2px;
+    background: linear-gradient(180deg, transparent, rgba(0,245,255,0.4), transparent);
+    animation: scanH 8s ease-in-out infinite;
+  }
+  @keyframes scanH {
+    0% { left: -5%; opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { left: 105%; opacity: 0; }
+  }
+
+  .hero-content { position: relative; z-index: 2; max-width: 760px; }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--font-mono); font-size: 0.72rem;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--cyan); border: 1px solid var(--border);
+    padding: 6px 14px; margin-bottom: 2rem;
+    background: rgba(0,245,255,0.05);
+    clip-path: polygon(4px 0%, 100% 0%, calc(100% - 4px) 100%, 0% 100%);
+    animation: fadeInUp .8s .2s both;
+  }
+  .badge-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--cyan);
+    animation: blink 1.5s step-end infinite;
+  }
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
+
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(4rem, 10vw, 9rem);
+    font-weight: 900;
+    line-height: 0.9;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    animation: fadeInUp .8s .4s both;
+  }
+  .hero-title .line1 { display: block; color: var(--text-primary); }
+  .hero-title .line2 {
+    display: block;
+    -webkit-text-stroke: 1.5px var(--cyan);
+    color: transparent;
+    position: relative;
+  }
+  .hero-title .line2::after {
+    content: attr(data-text);
+    position: absolute; left: 0;
+    background: linear-gradient(90deg, var(--cyan), var(--cyan-dim));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    clip-path: inset(0 100% 0 0);
+    animation: textReveal 3s 1s forwards;
+  }
+  @keyframes textReveal { to { clip-path: inset(0 0% 0 0); } }
+
+  .hero-title .line3 { display: block; color: var(--orange); font-weight: 300; font-size: 0.55em; letter-spacing: 0.15em; }
+
+  .hero-desc {
+    font-size: 1.05rem; font-weight: 300; line-height: 1.8;
+    color: var(--text-secondary); max-width: 520px;
+    margin-bottom: 2.5rem;
+    animation: fadeInUp .8s .6s both;
+  }
+
+  .hero-actions {
+    display: flex; gap: 1rem; flex-wrap: wrap;
+    animation: fadeInUp .8s .8s both;
+  }
+
+  .btn-primary {
+    font-family: var(--font-display); font-size: 1rem;
+    font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--dark); background: var(--cyan);
+    padding: 14px 36px; border: none;
+    clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+    cursor: none; position: relative; overflow: hidden;
+    transition: transform .15s, box-shadow .15s;
+    text-decoration: none; display: inline-block;
+  }
+  .btn-primary::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+    transform: translateX(-100%); transition: transform .4s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,245,255,0.35); }
+  .btn-primary:hover::before { transform: translateX(100%); }
+
+  .btn-secondary {
+    font-family: var(--font-display); font-size: 1rem;
+    font-weight: 400; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--cyan); background: transparent;
+    padding: 13px 36px;
+    border: 1px solid var(--border);
+    clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+    cursor: none; transition: background .2s, color .2s;
+    text-decoration: none; display: inline-block;
+  }
+  .btn-secondary:hover { background: var(--cyan-glow); color: #fff; }
+
+  /* Hero stats */
+  .hero-stats {
+    position: absolute; bottom: 60px; right: 5vw;
+    display: flex; gap: 2.5rem; z-index: 2;
+    animation: fadeInUp .8s 1s both;
+  }
+  .stat { text-align: center; }
+  .stat-num {
+    font-family: var(--font-mono); font-size: 1.8rem;
+    color: var(--cyan); display: block;
+  }
+  .stat-label {
+    font-size: 0.7rem; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--text-dim);
+  }
+
+  /* Decorative HUD corner */
+  .hud-corner {
+    position: absolute; z-index: 2;
+    width: 60px; height: 60px;
+  }
+  .hud-corner.tl { top: 80px; left: 5vw; }
+  .hud-corner.tr { top: 80px; right: 5vw; transform: scaleX(-1); }
+  .hud-corner.bl { bottom: 20px; left: 5vw; transform: scaleY(-1); }
+  .hud-corner svg { width: 100%; height: 100%; opacity: 0.4; }
+
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* FEATURES SECTION */
+  .section { padding: 8rem 5vw; position: relative; }
+
+  .section-label {
+    font-family: var(--font-mono); font-size: 0.72rem;
+    letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--orange); margin-bottom: 0.75rem;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .section-label::before {
+    content: ''; display: block; width: 40px; height: 1px; background: var(--orange);
+  }
+
+  .section-title {
+    font-family: var(--font-display); font-size: clamp(2.2rem, 5vw, 4rem);
+    font-weight: 700; text-transform: uppercase;
+    line-height: 1.05; margin-bottom: 1rem;
+    letter-spacing: -0.01em;
+  }
+  .section-title em { color: var(--cyan); font-style: normal; }
+
+  .section-subtitle {
+    font-size: 1rem; font-weight: 300; line-height: 1.8;
+    color: var(--text-secondary); max-width: 560px;
+    margin-bottom: 4rem;
+  }
+
+  /* Feature grid */
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5px;
+    background: var(--border2);
+    border: 1.5px solid var(--border2);
+  }
+
+  .feature-card {
+    background: var(--panel);
+    padding: 2.5rem 2rem;
+    position: relative; overflow: hidden;
+    transition: background .3s;
+  }
+  .feature-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+    transform: scaleX(0); transition: transform .4s;
+  }
+  .feature-card:hover { background: var(--panel2); }
+  .feature-card:hover::before { transform: scaleX(1); }
+
+  .feature-icon {
+    width: 48px; height: 48px; margin-bottom: 1.5rem;
+    position: relative;
+  }
+  .feature-icon svg { width: 100%; height: 100%; }
+
+  .feature-num {
+    position: absolute; top: 1.5rem; right: 1.5rem;
+    font-family: var(--font-mono); font-size: 0.65rem;
+    color: var(--text-dim); letter-spacing: 0.1em;
+  }
+
+  .feature-title {
+    font-family: var(--font-display); font-size: 1.3rem;
+    font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.05em; margin-bottom: 0.75rem;
+    color: var(--text-primary);
+  }
+
+  .feature-desc {
+    font-size: 0.9rem; font-weight: 300; line-height: 1.8;
+    color: var(--text-secondary);
+  }
+
+  /* SPECS SECTION */
+  .specs-section {
+    background: var(--dark2);
+    border-top: 1px solid var(--border2);
+    border-bottom: 1px solid var(--border2);
+  }
+
+  .specs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+
+  .specs-visual {
+    position: relative; padding: 4rem;
+    display: flex; align-items: center; justify-content: center;
+    border-right: 1px solid var(--border2);
+  }
+
+  .cyborg-diagram {
+    position: relative; width: 280px; height: 420px;
+  }
+
+  /* Animated circle ring */
+  .ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+  }
+  .ring-1 { inset: -30px; animation: spinSlow 20s linear infinite; border-color: rgba(0,245,255,0.15); }
+  .ring-2 { inset: -60px; animation: spinSlow 35s linear infinite reverse; border-color: rgba(0,245,255,0.08); border-style: dashed; }
+  .ring-3 { inset: 10px; top: 30px; width: 80px; height: 80px; animation: spinSlow 8s linear infinite; border-color: var(--orange); opacity: 0.4; }
+
+  @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  .human-silhouette {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .human-silhouette svg { width: 200px; height: 380px; opacity: 0.9; }
+
+  /* Spec data lines (HUD overlay) */
+  .hud-line {
+    position: absolute; display: flex; align-items: center; gap: 8px;
+    font-family: var(--font-mono); font-size: 0.65rem;
+    color: var(--cyan); letter-spacing: 0.1em;
+    white-space: nowrap;
+  }
+  .hud-line::before { content: ''; width: 20px; height: 1px; background: var(--cyan); flex-shrink: 0; }
+  .hud-line.right { flex-direction: row-reverse; }
+  .hud-line.right::before { order: -1; }
+
+  /* Spec items */
+  .specs-data { padding: 4rem; display: flex; flex-direction: column; justify-content: center; gap: 0; }
+
+  .spec-item {
+    padding: 1.5rem 0;
+    border-bottom: 1px solid var(--border2);
+    display: grid; grid-template-columns: 1fr auto;
+    align-items: center; gap: 1rem;
+  }
+  .spec-item:first-child { border-top: 1px solid var(--border2); }
+
+  .spec-name {
+    font-family: var(--font-mono); font-size: 0.72rem;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--text-dim); margin-bottom: 0.25rem;
+  }
+  .spec-value {
+    font-family: var(--font-display); font-size: 1.4rem;
+    font-weight: 700; color: var(--text-primary);
+  }
+  .spec-bar {
+    width: 120px; height: 3px; background: rgba(255,255,255,0.06);
+    position: relative; overflow: hidden; border-radius: 2px;
+  }
+  .spec-bar-fill {
+    position: absolute; left: 0; top: 0; height: 100%;
+    background: linear-gradient(90deg, var(--cyan-dim), var(--cyan));
+    animation: barFill 1.5s ease-out forwards;
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+  @keyframes barFill { to { transform: scaleX(1); } }
+
+  /* TESTIMONIALS */
+  .testimonials { background: var(--dark); }
+
+  .testimonials-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .testimonial-card {
+    background: var(--panel); border: 1px solid var(--border2);
+    padding: 2rem;
+    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+    position: relative; transition: border-color .3s;
+  }
+  .testimonial-card:hover { border-color: rgba(0,245,255,0.3); }
+
+  .testimonial-text {
+    font-size: 0.95rem; line-height: 1.8; font-weight: 300;
+    color: var(--text-secondary); margin-bottom: 1.5rem;
+  }
+  .testimonial-text::before {
+    content: '"'; font-family: var(--font-display); font-size: 3rem;
+    color: var(--cyan); line-height: 0.5; display: block; margin-bottom: 0.75rem; opacity: 0.5;
+  }
+
+  .testimonial-author { display: flex; align-items: center; gap: 12px; }
+
+  .author-avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono); font-size: 0.7rem; color: var(--cyan);
+  }
+
+  .author-name { font-family: var(--font-display); font-weight: 600; font-size: 0.95rem; }
+  .author-role { font-size: 0.75rem; color: var(--text-dim); letter-spacing: 0.1em; }
+
+  /* PRICING */
+  .pricing { background: var(--dark2); }
+
+  .pricing-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1.5px; background: var(--border2); border: 1.5px solid var(--border2);
+  }
+
+  .pricing-card {
+    background: var(--panel); padding: 2.5rem 2rem;
+    position: relative; transition: background .3s;
+  }
+  .pricing-card.featured {
+    background: var(--panel2);
+    outline: 1.5px solid rgba(0,245,255,0.35);
+    outline-offset: -1.5px;
+  }
+
+  .pricing-tag {
+    font-family: var(--font-mono); font-size: 0.65rem;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--dark); background: var(--cyan);
+    display: inline-block; padding: 3px 10px;
+    margin-bottom: 1rem;
+  }
+
+  .pricing-name {
+    font-family: var(--font-display); font-size: 1.1rem;
+    font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--text-secondary);
+    margin-bottom: 1.5rem;
+  }
+
+  .pricing-price {
+    font-family: var(--font-display); font-size: 3.5rem;
+    font-weight: 900; line-height: 1;
+    color: var(--text-primary); margin-bottom: 0.25rem;
+  }
+  .pricing-price sup {
+    font-size: 1.5rem; vertical-align: super; color: var(--cyan);
+  }
+  .pricing-period {
+    font-size: 0.8rem; color: var(--text-dim);
+    letter-spacing: 0.1em; margin-bottom: 2rem;
+  }
+
+  .pricing-features {
+    list-style: none; margin-bottom: 2rem; display: flex; flex-direction: column; gap: 0.75rem;
+  }
+  .pricing-features li {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 0.9rem; font-weight: 300; color: var(--text-secondary);
+  }
+  .pricing-features li::before {
+    content: '→'; color: var(--cyan); font-family: var(--font-mono);
+    font-size: 0.8rem; flex-shrink: 0;
+  }
+  .pricing-features li.disabled {
+    opacity: 0.3; text-decoration: line-through;
+  }
+  .pricing-features li.disabled::before { content: '×'; color: var(--text-dim); }
+
+  /* CTA SECTION */
+  .cta-section {
+    padding: 10rem 5vw;
+    text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .cta-section::before {
+    content: ''; position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 50% 50%, rgba(0,245,255,0.07) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 80% 80%, rgba(255,107,53,0.05) 0%, transparent 60%);
+  }
+
+  .cta-content { position: relative; z-index: 1; }
+
+  .cta-title {
+    font-family: var(--font-display); font-size: clamp(3rem, 8vw, 7rem);
+    font-weight: 900; text-transform: uppercase;
+    line-height: 0.95; margin-bottom: 1.5rem;
+    letter-spacing: -0.01em;
+  }
+  .cta-title .accent { color: var(--cyan); }
+
+  .cta-sub {
+    font-size: 1.1rem; font-weight: 300; color: var(--text-secondary);
+    margin-bottom: 3rem; max-width: 500px; margin-left: auto; margin-right: auto;
+    line-height: 1.7;
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border2);
+    padding: 3rem 5vw;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 1.5rem;
+  }
+
+  .footer-logo {
+    font-family: var(--font-mono); font-size: 1rem;
+    color: var(--text-dim); letter-spacing: 0.2em;
+  }
+  .footer-logo span { color: var(--orange); }
+
+  .footer-links {
+    display: flex; gap: 2rem; list-style: none;
+  }
+  .footer-links a {
+    font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--text-dim); text-decoration: none; transition: color .2s;
+  }
+  .footer-links a:hover { color: var(--cyan); }
+
+  .footer-copy {
+    font-family: var(--font-mono); font-size: 0.65rem;
+    color: var(--text-dim); letter-spacing: 0.1em;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--dark); }
+  ::-webkit-scrollbar-thumb { background: rgba(0,245,255,0.25); border-radius: 2px; }
+
+  /* Reveal on scroll */
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .specs-grid { grid-template-columns: 1fr; }
+    .specs-visual { display: none; }
+    .pricing-grid { grid-template-columns: 1fr; }
+    .hero-stats { display: none; }
+    footer { flex-direction: column; text-align: center; }
+    .footer-links { justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">NX<span>-7</span></a>
+  <ul class="nav-links">
+    <li><a href="#features">Systems</a></li>
+    <li><a href="#specs">Specs</a></li>
+    <li><a href="#augments">Augments</a></li>
+    <li><a href="#pricing">Access</a></li>
+  </ul>
+  <button class="nav-cta">Initialize</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-glow-orange"></div>
+  <div class="scan-line"></div>
+
+  <!-- HUD Corners -->
+  <div class="hud-corner tl">
+    <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <polyline points="0,30 0,0 30,0" stroke="#00f5ff" stroke-width="1.5"/>
+      <line x1="0" y1="10" x2="10" y2="10" stroke="#00f5ff" stroke-width="1"/>
+      <line x1="10" y1="0" x2="10" y2="10" stroke="#00f5ff" stroke-width="1"/>
+    </svg>
+  </div>
+  <div class="hud-corner tr">
+    <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <polyline points="0,30 0,0 30,0" stroke="#00f5ff" stroke-width="1.5"/>
+      <line x1="0" y1="10" x2="10" y2="10" stroke="#00f5ff" stroke-width="1"/>
+      <line x1="10" y1="0" x2="10" y2="10" stroke="#00f5ff" stroke-width="1"/>
+    </svg>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-badge"><span class="badge-dot"></span> Nexus-7 Bio-Integration Protocol v4.2</div>
+    <h1 class="hero-title">
+      <span class="line1">Human</span>
+      <span class="line2" data-text="Augmented">Augmented</span>
+      <span class="line3">Transcend biological limits</span>
+    </h1>
+    <p class="hero-desc">
+      Neural interface technology merging silicon precision with organic intuition.
+      The next phase of human evolution begins with a single decision.
+    </p>
+    <div class="hero-actions">
+      <a href="#pricing" class="btn-primary">Begin Augmentation</a>
+      <a href="#specs" class="btn-secondary">View Schematics</a>
+    </div>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat">
+      <span class="stat-num" id="cnt1">0</span>
+      <span class="stat-label">Neural Nodes</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num" id="cnt2">0</span>
+      <span class="stat-label">Augmented Humans</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num" id="cnt3">0</span>
+      <span class="stat-label">% Efficiency Gain</span>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section" id="features">
+  <p class="section-label reveal">System Architecture</p>
+  <h2 class="section-title reveal">Core <em>Augmentation</em><br>Modules</h2>
+  <p class="section-subtitle reveal">Six integrated systems working in perfect synchrony — your body, upgraded beyond evolutionary constraints.</p>
+
+  <div class="features-grid">
+
+    <div class="feature-card reveal">
+      <span class="feature-num">01</span>
+      <div class="feature-icon">
+        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="24" cy="24" r="10" stroke="#00f5ff" stroke-width="1.5"/>
+          <circle cx="24" cy="24" r="4" fill="#00f5ff" opacity="0.4"/>
+          <line x1="24" y1="4" x2="24" y2="14" stroke="#00f5ff" stroke-width="1.5"/>
+          <line x1="24" y1="34" x2="24" y2="44" stroke="#00f5ff" stroke-width="1.5"/>
+          <line x1="4" y1="24" x2="14" y2="24" stroke="#00f5ff" stroke-width="1.5"/>
+          <line x1="34" y1="24" x2="44" y2="24" stroke="#00f5ff" stroke-width="1.5"/>
+          <circle cx="24" cy="24" r="18" stroke="#00f5ff" stroke-width="0.5" opacity="0.3" stroke-dasharray="3 4"/>
+        </svg>
+      </div>
+      <h3 class="feature-title">Neural Mesh Interface</h3>
+      <p class="feature-desc">Direct synaptic connection to digital infrastructure. Process 40TB of data per second through 2.4 million nano-electrode contact points.</p>
+    </div>
+
+    <div class="feature-card reveal">
+      <span class="feature-num">02</span>
+      <div class="feature-icon">
+        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="12" width="32" height="24" rx="2" stroke="#ff6b35" stroke-width="1.5"/>
+          <line x1="16" y1="20" x2="32" y2="20" stroke="#ff6b35" stroke-width="1" opacity="0.5"/>
+          <line x1="16" y1="24" x2="28" y2="24" stroke="#ff6b35" stroke-width="1" opacity="0.5"/>
+          <line x1="16" y1="28" x2="24" y2="28" stroke="#ff6b35" stroke-width="1" opacity="0.5"/>
+          <path d="M38 20 L42 24 L38 28" stroke="#ff6b35" stroke-width="1.5" fill="none"/>
+          <path d="M10 20 L6 24 L10 28" stroke="#ff6b35" stroke-width="1.5" fill="none"/>
+        </svg>
+      </div>
+      <h3 class="feature-title">Cortical Memory Bank</h3>
+      <p class="feature-desc">512 petabytes of encrypted biological storage. Perfect recall, instant access, zero degradation — memories that last forever.</p>
+    </div>
+
+    <div class="feature-card reveal">
+      <span class="feature-num">03</span>
+      <div class="feature-icon">
+        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M24 8 L36 16 L36 32 L24 40 L12 32 L12 16 Z" stroke="#00f5ff" stroke-width="1.5"/>
+          <path d="M24 14 L30 18 L30 26 L24 30 L18 26 L18 18 Z" fill="#00f5ff" opacity="0.1" stroke="#00f5ff" stroke-width="1"/>
+          <line x1="24" y1="30" x2="24" y2="40" stroke="#00f5ff" stroke-width="1" opacity="0.5"/>
+          <circle cx="24" cy="22" r="3" fill="#00f5ff" opacity="0.6"/>
+        </svg>
+      </div>
+      <h3 class="feature-title">Skeletal Exo-Frame</h3>
+      <p class="feature-desc">Titanium-graphene composite reinforcement delivers 12x human baseline strength while reducing bone fracture risk to statistical zero.</p>
+    </div>
+
+    <div class="feature-card reveal">
+      <span class="feature-num">04</span>
+      <div class="feature-icon">
+        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="24" cy="24" r="14" stroke="#00f5ff" stroke-width="1.5"/>
+          <circle cx="24" cy="24" r="8" stroke="#00f5ff" stroke-width="1" opacity="0.5"/>
+          <circle cx="24" cy="24" r="3" fill="#00f5ff"/>
+          <line x1="24" y1="10" x2="30" y2="16" stroke="#00f5ff" stroke-width="1" opacity="0.5"/>
+          <line x1="38" y1="10" x2="38" y2="4" stroke="#00f5ff" stroke-width="1.5"/>
+          <line x1="34" y1="14" x2="44" y2="4" stroke="#00f5ff" stroke-width="1.5" opacity="0.5"/>
+        </svg>
+      </div>
+      <h3 class="feature-title">Optical Spectrum Array</h3>
+      <p class="feature-desc">See beyond. UV, infrared, thermal, and EM spectrum vision. Zoom 200x, record 16K HDR, and share visual feeds in real time.</p>
+    </div>
+
+    <div class="feature-card reveal">
+      <span class="feature-num">05</span>
+      <div class="feature-icon">
+        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 32 C12 24 20 18 24 12 C28 18 36 24 36 32 C36 38 30 42 24 42 C18 42 12 38 12 32Z" stroke="#ff6b35" stroke-width="1.5" fill="#ff6b35" fill-opacity="0.05"/>
+          <path d="M20 32 C20 28 22 26 24 24 C26 26 28 28 28 32 C28 35 26 37 24 37 C22 37 20 35 20 32Z" fill="#ff6b35" opacity="0.3"/>
+          <line x1="24" y1="24" x2="24" y2="12" stroke="#ff6b35" stroke-width="1" opacity="0.5"/>
+        </svg>
+      </div>
+      <h3 class="feature-title">Bio-Fuel Reactor</h3>
+      <p class="feature-desc">Compact cold fusion micro-reactor converts ambient thermal energy. Eliminate food dependency and sustain peak performance indefinitely.</p>
+    </div>
+
+    <div class="feature-card reveal">
+      <span class="feature-num">06</span>
+      <div class="feature-icon">
+        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M10 24 Q10 12 24 8 Q38 12 38 24 Q38 36 24 44 Q10 36 10 24Z" stroke="#00f5ff" stroke-width="1.5" fill="none"/>
+          <path d="M16 24 Q16 16 24 14 Q32 16 32 24 Q32 32 24 36 Q16 32 16 24Z" fill="#00f5ff" fill-opacity="0.06"/>
+          <circle cx="24" cy="24" r="3" fill="#00f5ff" opacity="0.8"/>
+          <line x1="24" y1="21" x2="24" y2="8" stroke="#00f5ff" stroke-width="1" stroke-dasharray="2 2" opacity="0.5"/>
+        </svg>
+      </div>
+      <h3 class="feature-title">Immuno-Shield Protocol</h3>
+      <p class="feature-desc">Nanobot swarms patrol your bloodstream, neutralizing pathogens in microseconds and repairing cellular damage in real time.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- SPECS -->
+<section class="section specs-section" id="specs">
+  <div class="specs-grid">
+
+    <div class="specs-visual">
+      <div class="cyborg-diagram">
+        <div class="ring ring-1"></div>
+        <div class="ring ring-2"></div>
+        <div class="human-silhouette">
+          <svg viewBox="0 0 200 380" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Head -->
+            <circle cx="100" cy="40" r="28" stroke="#00f5ff" stroke-width="1.5" fill="rgba(0,245,255,0.04)"/>
+            <line x1="86" y1="36" x2="114" y2="36" stroke="#00f5ff" stroke-width="0.5" opacity="0.4"/>
+            <line x1="100" y1="22" x2="100" y2="58" stroke="#00f5ff" stroke-width="0.5" opacity="0.4"/>
+            <!-- Cross hairs on head -->
+            <circle cx="100" cy="40" r="5" fill="#00f5ff" opacity="0.3"/>
+            <!-- Torso -->
+            <rect x="72" y="76" width="56" height="80" rx="4" stroke="#00f5ff" stroke-width="1.5" fill="rgba(0,245,255,0.03)"/>
+            <rect x="82" y="88" width="36" height="24" rx="2" stroke="#00f5ff" stroke-width="1" fill="rgba(0,245,255,0.08)" opacity="0.6"/>
+            <line x1="100" y1="112" x2="100" y2="156" stroke="#00f5ff" stroke-width="0.8" opacity="0.3"/>
+            <!-- Left Arm -->
+            <rect x="44" y="78" width="22" height="68" rx="11" stroke="#ff6b35" stroke-width="1.5" fill="rgba(255,107,53,0.05)"/>
+            <line x1="55" y1="90" x2="55" y2="134" stroke="#ff6b35" stroke-width="0.8" opacity="0.4"/>
+            <!-- Right Arm -->
+            <rect x="134" y="78" width="22" height="68" rx="11" stroke="#00f5ff" stroke-width="1.5" fill="rgba(0,245,255,0.05)"/>
+            <line x1="145" y1="90" x2="145" y2="134" stroke="#00f5ff" stroke-width="0.8" opacity="0.4"/>
+            <!-- Left Leg -->
+            <rect x="72" y="162" width="24" height="90" rx="12" stroke="#00f5ff" stroke-width="1.5" fill="rgba(0,245,255,0.04)"/>
+            <!-- Right Leg -->
+            <rect x="104" y="162" width="24" height="90" rx="12" stroke="#00f5ff" stroke-width="1.5" fill="rgba(0,245,255,0.04)"/>
+            <!-- Neck -->
+            <rect x="91" y="68" width="18" height="10" rx="2" stroke="#00f5ff" stroke-width="1" fill="rgba(0,245,255,0.06)"/>
+            <!-- Data nodes -->
+            <circle cx="100" cy="104" r="4" fill="#00f5ff" opacity="0.7"/>
+            <circle cx="55" cy="112" r="3" fill="#ff6b35" opacity="0.7"/>
+            <circle cx="145" cy="112" r="3" fill="#00f5ff" opacity="0.7"/>
+            <circle cx="84" cy="200" r="3" fill="#00f5ff" opacity="0.5"/>
+            <circle cx="116" cy="200" r="3" fill="#00f5ff" opacity="0.5"/>
+          </svg>
+        </div>
+        <!-- HUD data labels -->
+        <div class="hud-line" style="top:30px; left:-80px; font-size:0.6rem;">NEURAL CORE</div>
+        <div class="hud-line right" style="top:30px; right:-70px; font-size:0.6rem;">OPTICAL</div>
+        <div class="hud-line" style="top:110px; left:-90px; font-size:0.6rem;">POWER CELL</div>
+        <div class="hud-line right" style="top:110px; right:-80px; font-size:0.6rem;">EXO-ARM</div>
+        <div class="hud-line" style="top:195px; left:-80px; font-size:0.6rem;">LOCOMOTOR</div>
+      </div>
+    </div>
+
+    <div class="specs-data">
+      <p class="section-label" style="margin-bottom:0.5rem;">Technical Specifications</p>
+      <h2 class="section-title" style="font-size:2.2rem; margin-bottom:2rem;">By the <em>Numbers</em></h2>
+
+      <div class="spec-item reveal">
+        <div>
+          <div class="spec-name">Processing Speed</div>
+          <div class="spec-value">2.4 PHz</div>
+        </div>
+        <div class="spec-bar">
+          <div class="spec-bar-fill" style="width:92%; animation-delay:.1s;"></div>
+        </div>
+      </div>
+
+      <div class="spec-item reveal">
+        <div>
+          <div class="spec-name">Neural Latency</div>
+          <div class="spec-value">0.003 ms</div>
+        </div>
+        <div class="spec-bar">
+          <div class="spec-bar-fill" style="width:88%; animation-delay:.2s;"></div>
+        </div>
+      </div>
+
+      <div class="spec-item reveal">
+        <div>
+          <div class="spec-name">Strength Multiplier</div>
+          <div class="spec-value">12× Baseline</div>
+        </div>
+        <div class="spec-bar">
+          <div class="spec-bar-fill" style="width:78%; animation-delay:.3s;"></div>
+        </div>
+      </div>
+
+      <div class="spec-item reveal">
+        <div>
+          <div class="spec-name">Memory Capacity</div>
+          <div class="spec-value">512 PB</div>
+        </div>
+        <div class="spec-bar">
+          <div class="spec-bar-fill" style="width:95%; animation-delay:.4s;"></div>
+        </div>
+      </div>
+
+      <div class="spec-item reveal">
+        <div>
+          <div class="spec-name">Uptime Guarantee</div>
+          <div class="spec-value">99.9999%</div>
+        </div>
+        <div class="spec-bar">
+          <div class="spec-bar-fill" style="width:100%; animation-delay:.5s;"></div>
+        </div>
+      </div>
+
+      <div class="spec-item reveal">
+        <div>
+          <div class="spec-name">Nanobots Deployed</div>
+          <div class="spec-value">4.2 Billion</div>
+        </div>
+        <div class="spec-bar">
+          <div class="spec-bar-fill" style="width:70%; animation-delay:.6s;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="section testimonials" id="augments">
+  <p class="section-label reveal">Field Reports</p>
+  <h2 class="section-title reveal">From the <em>Augmented</em></h2>
+  <p class="section-subtitle reveal">Real experiences from pioneers of the next evolutionary step.</p>
+
+  <div class="testimonials-grid">
+    <div class="testimonial-card reveal">
+      <p class="testimonial-text">The Neural Mesh Interface changed everything. I process environmental data faster than I can consciously perceive. Reaction time has dropped to 12 milliseconds. I feel like I'm operating in slow-motion compared to the world.</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">KN</div>
+        <div>
+          <div class="author-name">Kira Novak</div>
+          <div class="author-role">Special Operations / NX-7 Gen IV</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card reveal">
+      <p class="testimonial-text">I was skeptical about the Bio-Fuel Reactor but three months in and I haven't needed more than 400 calories per day. The energy is constant, clean, and completely mental. I'm more productive than I've been in my entire career.</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">DR</div>
+        <div>
+          <div class="author-name">Dr. Dev Rajan</div>
+          <div class="author-role">Neuroscientist / NX-7 Gen III</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card reveal">
+      <p class="testimonial-text">The Optical Array alone is worth the entire package. I see the world in a way that's impossible to describe to unaugmented people. Every surface, every material — it's like moving through an infinite high-resolution scan of reality.</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">ZM</div>
+        <div>
+          <div class="author-name">Zoe Marchetti</div>
+          <div class="author-role">Visual Architect / NX-7 Gen IV</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="section pricing" id="pricing">
+  <p class="section-label reveal">Access Tiers</p>
+  <h2 class="section-title reveal">Select Your <em>Protocol</em></h2>
+  <p class="section-subtitle reveal">Each tier unlocks deeper integration with the Nexus-7 augmentation stack. Choose your evolution.</p>
+
+  <div class="pricing-grid">
+    <div class="pricing-card reveal">
+      <div class="pricing-name">Initiate</div>
+      <div class="pricing-price"><sup>$</sup>2,400</div>
+      <div class="pricing-period">per month · Phase I</div>
+      <ul class="pricing-features">
+        <li>Neural Mesh Interface (Basic)</li>
+        <li>Cortical Memory 8 PB</li>
+        <li>Optical Array Standard</li>
+        <li>Immuno-Shield Protocol</li>
+        <li class="disabled">Exo-Frame Integration</li>
+        <li class="disabled">Bio-Fuel Reactor</li>
+      </ul>
+      <a href="#" class="btn-secondary" style="width:100%; text-align:center; display:block;">Select Initiate</a>
+    </div>
+
+    <div class="pricing-card featured reveal">
+      <div class="pricing-tag">Most Selected</div>
+      <div class="pricing-name">Ascendant</div>
+      <div class="pricing-price"><sup>$</sup>7,800</div>
+      <div class="pricing-period">per month · Phase III</div>
+      <ul class="pricing-features">
+        <li>Neural Mesh Interface (Full)</li>
+        <li>Cortical Memory 128 PB</li>
+        <li>Optical Array + Infrared</li>
+        <li>Immuno-Shield Protocol</li>
+        <li>Exo-Frame 6× Strength</li>
+        <li class="disabled">Bio-Fuel Reactor</li>
+      </ul>
+      <a href="#" class="btn-primary" style="width:100%; text-align:center; display:block;">Select Ascendant</a>
+    </div>
+
+    <div class="pricing-card reveal">
+      <div class="pricing-name">Transcendent</div>
+      <div class="pricing-price"><sup>$</sup>18,000</div>
+      <div class="pricing-period">per month · Phase VI</div>
+      <ul class="pricing-features">
+        <li>Neural Mesh Interface (Max)</li>
+        <li>Cortical Memory 512 PB</li>
+        <li>Full Spectrum Optical Array</li>
+        <li>Immuno-Shield + Nanobot Swarm</li>
+        <li>Exo-Frame 12× Strength</li>
+        <li>Bio-Fuel Reactor Mk.II</li>
+      </ul>
+      <a href="#" class="btn-secondary" style="width:100%; text-align:center; display:block;">Select Transcendent</a>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-content">
+    <h2 class="cta-title reveal">Ready to<br><span class="accent">Evolve?</span></h2>
+    <p class="cta-sub reveal">The biological ceiling is a suggestion. We've built the ladder. The only question is how far you want to climb.</p>
+    <div class="reveal" style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
+      <a href="#pricing" class="btn-primary" style="font-size:1.1rem; padding:16px 48px;">Begin Augmentation</a>
+      <a href="#features" class="btn-secondary" style="font-size:1.1rem; padding:16px 48px;">Explore Systems</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">NEXUS<span>-7</span></div>
+  <ul class="footer-links">
+    <li><a href="#">Privacy</a></li>
+    <li><a href="#">Ethics Charter</a></li>
+    <li><a href="#">R&D Labs</a></li>
+    <li><a href="#">Support</a></li>
+  </ul>
+  <p class="footer-copy">© 2049 Nexus Biotech Corp. All rights reserved. Patent pending.</p>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const cursorRing = document.getElementById('cursor-ring');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px';
+    cursor.style.top = my + 'px';
+  });
+
+  function animRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    cursorRing.style.left = rx + 'px';
+    cursorRing.style.top = ry + 'px';
+    requestAnimationFrame(animRing);
+  }
+  animRing();
+
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.width = '6px'; cursor.style.height = '6px';
+      cursorRing.style.width = '48px'; cursorRing.style.height = '48px';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.width = '10px'; cursor.style.height = '10px';
+      cursorRing.style.width = '32px'; cursorRing.style.height = '32px';
+    });
+  });
+
+  // Scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => observer.observe(el));
+
+  // Animated counters
+  function animCount(id, end, suffix, duration) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    let start = 0;
+    const step = end / (duration / 16);
+    const timer = setInterval(() => {
+      start = Math.min(start + step, end);
+      el.textContent = Math.floor(start).toLocaleString() + suffix;
+      if (start >= end) clearInterval(timer);
+    }, 16);
+  }
+
+  setTimeout(() => {
+    animCount('cnt1', 2400000, '+', 2000);
+    animCount('cnt2', 87400, '+', 1800);
+    animCount('cnt3', 340, '%', 1400);
+  }, 1000);
+
+  // Glitch effect on hero title
+  const glitchEl = document.querySelector('.hero-title .line2');
+  if (glitchEl) {
+    setInterval(() => {
+      if (Math.random() > 0.85) {
+        glitchEl.style.transform = `translate(${(Math.random()-0.5)*4}px, ${(Math.random()-0.5)*2}px)`;
+        setTimeout(() => glitchEl.style.transform = '', 80);
+      }
+    }, 2000);
+  }
+
+  // Spec bar animation on scroll
+  const specObserver = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.querySelectorAll('.spec-bar-fill').forEach(bar => {
+          bar.style.animation = 'none';
+          void bar.offsetWidth;
+          bar.style.animation = '';
+        });
+      }
+    });
+  }, { threshold: 0.3 });
+
+  const specsSection = document.querySelector('.specs-section');
+  if (specsSection) specObserver.observe(specsSection);
+</script>
+</body>
+</html>
