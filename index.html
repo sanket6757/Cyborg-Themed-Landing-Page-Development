@@ -629,6 +629,27 @@
     footer { flex-direction: column; text-align: center; }
     .footer-links { justify-content: center; }
   }
+
+  .nav-toggle { display: none; background: none; border: 1px solid var(--border); color: var(--cyan); font-family: var(--font-mono); padding: 6px 10px; }
+  #info { margin: auto; max-width: min(440px, 90vw); background: var(--panel2); color: var(--text-primary); border: 1px solid var(--cyan); padding: 2rem; }
+  #info::backdrop { background: rgba(0,0,0,0.75); }
+  #info h3 { font-family: var(--font-display); text-transform: uppercase; margin-bottom: .75rem; }
+  #info p { color: var(--text-secondary); margin-bottom: 1.25rem; line-height: 1.6; }
+  @media (max-width: 768px) {
+    .nav-toggle { display: block; }
+    .nav-cta { display: none; }
+    .nav-links.open { display: flex; flex-direction: column; gap: 1.25rem; position: absolute; top: 64px; left: 0; right: 0; padding: 1.5rem 5vw; background: var(--dark2); border-bottom: 1px solid var(--border); }
+  }
+  /* Keep the normal pointer on touch screens */
+  @media (hover: none), (pointer: coarse) {
+    body, .nav-cta { cursor: auto; }
+    #cursor, #cursor-ring { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .spec-bar-fill { transform: none !important; }
+  }
 </style>
 </head>
 <body>
@@ -639,7 +660,8 @@
 <!-- NAV -->
 <nav>
   <a href="#" class="nav-logo">NX<span>-7</span></a>
-  <ul class="nav-links">
+  <button class="nav-toggle" aria-expanded="false" aria-controls="menu">MENU</button>
+  <ul class="nav-links" id="menu">
     <li><a href="#features">Systems</a></li>
     <li><a href="#specs">Specs</a></li>
     <li><a href="#augments">Augments</a></li>
@@ -980,7 +1002,7 @@
         <li class="disabled">Exo-Frame Integration</li>
         <li class="disabled">Bio-Fuel Reactor</li>
       </ul>
-      <a href="#" class="btn-secondary" style="width:100%; text-align:center; display:block;">Select Initiate</a>
+      <a href="#" data-info="Initiate tier" class="btn-secondary" style="width:100%; text-align:center; display:block;">Select Initiate</a>
     </div>
 
     <div class="pricing-card featured reveal">
@@ -996,7 +1018,7 @@
         <li>Exo-Frame 6× Strength</li>
         <li class="disabled">Bio-Fuel Reactor</li>
       </ul>
-      <a href="#" class="btn-primary" style="width:100%; text-align:center; display:block;">Select Ascendant</a>
+      <a href="#" data-info="Ascendant tier" class="btn-primary" style="width:100%; text-align:center; display:block;">Select Ascendant</a>
     </div>
 
     <div class="pricing-card reveal">
@@ -1011,7 +1033,7 @@
         <li>Exo-Frame 12× Strength</li>
         <li>Bio-Fuel Reactor Mk.II</li>
       </ul>
-      <a href="#" class="btn-secondary" style="width:100%; text-align:center; display:block;">Select Transcendent</a>
+      <a href="#" data-info="Transcendent tier" class="btn-secondary" style="width:100%; text-align:center; display:block;">Select Transcendent</a>
     </div>
   </div>
 </section>
@@ -1032,13 +1054,19 @@
 <footer>
   <div class="footer-logo">NEXUS<span>-7</span></div>
   <ul class="footer-links">
-    <li><a href="#">Privacy</a></li>
-    <li><a href="#">Ethics Charter</a></li>
-    <li><a href="#">R&D Labs</a></li>
-    <li><a href="#">Support</a></li>
+    <li><a href="#" data-info="Privacy">Privacy</a></li>
+    <li><a href="#" data-info="Ethics Charter">Ethics Charter</a></li>
+    <li><a href="#" data-info="R&amp;D Labs">R&amp;D Labs</a></li>
+    <li><a href="#" data-info="Support">Support</a></li>
   </ul>
   <p class="footer-copy">© 2049 Nexus Biotech Corp. All rights reserved. Patent pending.</p>
 </footer>
+
+<dialog id="info" aria-labelledby="info-title">
+  <h3 id="info-title"></h3>
+  <p>NEXUS-7 is a fictional product made for a front-end design project. There is nothing to buy, sign up for or contact.</p>
+  <form method="dialog"><button class="nav-cta" style="display:block">Close</button></form>
+</dialog>
 
 <script>
   // Custom cursor
@@ -1124,6 +1152,21 @@
 
   const specsSection = document.querySelector('.specs-section');
   if (specsSection) specObserver.observe(specsSection);
+
+  // Mobile menu
+  const toggle = document.querySelector('.nav-toggle');
+  const menu = document.getElementById('menu');
+  const setMenu = open => { menu.classList.toggle('open', open); toggle.setAttribute('aria-expanded', open); };
+  toggle.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
+  menu.addEventListener('click', () => setMenu(false));
+
+  // Buttons and links that have no real destination
+  document.querySelectorAll('[data-info]').forEach(el => el.addEventListener('click', e => {
+    e.preventDefault();
+    document.getElementById('info-title').textContent = el.dataset.info;
+    document.getElementById('info').showModal();
+  }));
+  document.querySelector('.nav-cta').addEventListener('click', () => document.getElementById('pricing').scrollIntoView());
 </script>
 </body>
 </html>
